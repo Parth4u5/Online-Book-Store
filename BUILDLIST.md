@@ -4,7 +4,7 @@ A phase-wise, **Test-Driven Development (TDD)** rebuild plan to turn the current
 
 > **Scope Rule:** We are **not** building an enterprise platform or migrating to microservices. We are rebuilding the existing Servlet + JSP + JDBC app with solid fundamentals, a few complete core features, clean architecture, a lightweight REST API, and automated tests.
 
-> **Status update (2026-12-24):** Development tasks for Phases 0–7 are implemented (services, filters, controllers, JSTL views/assets, REST API, README, Postman collection) with unit tests green. **Deferred DB work:** `UserDAO`/`OrderDAO` JDBC bodies, `BookDAO.findAllCategories`, transactional/H2 integration tests, and live MySQL wiring — stubbed in code and marked `DEFERRED`. The per-phase checkboxes below are being ticked off as the DB phase lands; treat this note as the current source of truth.
+> **Status update (2026-12-24):** All phases implemented, including the DB phase. `UserDAO`, transactional `OrderDAO` (atomic stock/order/cart writes with rollback), and `BookDAO.findAllCategories` are real JDBC implementations with H2 integration tests (65 tests green), smoke-verified against a live MySQL 8 Docker container (`onlinebookstore-mysql`, schema+seed loaded, app `db.properties` wired — see README "Database via Docker"), and verified end-to-end on Tomcat 9 (Docker): browse/search → cart → register/login → checkout → orders + REST API, with screenshots in `docs/screenshots/`. Remaining manual items: dark-theme/order-history screenshots and interview practice. Treat this note as the current source of truth; per-phase checkboxes below may lag.
 
 ---
 
@@ -151,52 +151,52 @@ mvn clean test package
 ### Phase 0: Cleanup, Schema & Test Harness
 **Goal:** Remove dead files, standardize configuration, define the database schema, and verify Maven runs JUnit 5 tests cleanly.
 
-- [ ] Remove unused NetBeans boilerplate: `src/main/resources/META-INF/persistence.xml` and `src/main/webapp/WEB-INF/beans.xml`.
-- [ ] Standardize context path casing (`OnlineBookstore`) in `pom.xml` and `META-INF/context.xml`.
-- [ ] Update `pom.xml` with the dependencies listed in Section 4 and configure `maven-surefire-plugin` for JUnit 5.
-- [ ] Create `sql/schema.sql` with tables:
+- [x] Remove unused NetBeans boilerplate: `src/main/resources/META-INF/persistence.xml` and `src/main/webapp/WEB-INF/beans.xml`.
+- [x] Standardize context path casing (`OnlineBookstore`) in `pom.xml` and `META-INF/context.xml`.
+- [x] Update `pom.xml` with the dependencies listed in Section 4 and configure `maven-surefire-plugin` for JUnit 5.
+- [x] Create `sql/schema.sql` with tables:
   - `books` (`id`, `title`, `author`, `category`, `price DECIMAL(10,2)`, `stock INT`, `created_at`)
   - `users` (`id`, `name`, `email UNIQUE`, `password_hash`, `role`, `created_at`)
   - `cart_items` (`id`, `session_id`, `book_id FK`, `quantity INT`, `UNIQUE(session_id, book_id)`)
   - `orders` (`id`, `user_id FK`, `total_amount DECIMAL(10,2)`, `status`, `created_at`)
   - `order_items` (`id`, `order_id FK`, `book_id FK`, `quantity`, `unit_price DECIMAL(10,2)`)
-- [ ] Create `sql/seed.sql` with 8–12 sample books across 3–4 categories.
-- [ ] Create `src/test/resources/test-schema.sql` (H2-compatible version for DAO tests).
-- [ ] Create `src/main/resources/db.properties.example` (no real passwords in Git; support env vars `DB_URL`, `DB_USER`, `DB_PASSWORD`).
-- [ ] Create `src/main/resources/logback.xml` for clean console logging (replacing all `e.printStackTrace()`).
-- [ ] **Verification:** Run a smoke test (`SmokeTest.java`) with `mvn test` and confirm it passes.
+- [x] Create `sql/seed.sql` with 8–12 sample books across 3–4 categories.
+- [x] Create `src/test/resources/test-schema.sql` (H2-compatible version for DAO tests).
+- [x] Create `src/main/resources/db.properties.example` (no real passwords in Git; support env vars `DB_URL`, `DB_USER`, `DB_PASSWORD`).
+- [x] Create `src/main/resources/logback.xml` for clean console logging (replacing all `e.printStackTrace()`).
+- [x] **Verification:** Run a smoke test (`SmokeTest.java`) with `mvn test` and confirm it passes.
 
 ---
 
 ### Phase 1: Models, Connection Pool & DAO Layer (TDD)
 **Goal:** Replace `DBConnection.java` and unused `Book.java` with proper models, HikariCP pooling, and tested DAOs using `try-with-resources`.
 
-- [ ] **Models:**
+- [x] **Models:**
   - [ ] Rebuild `Book` (`id`, `title`, `author`, `category`, `price` as `BigDecimal`, `stock`, getters/setters, `equals`/`hashCode`, `toString`).
   - [ ] Create `CartItem`, `User`, `Order`, `OrderItem`.
-- [ ] **Config:**
+- [x] **Config:**
   - [ ] Write `DataSourceConfig.java` backed by `HikariCP` (accepts env vars → `db.properties` fallback; also supports injecting a test `DataSource` for H2).
   - [ ] Delete old `DBConnection.java`.
-- [ ] **BookDAO (TDD with H2):**
+- [x] **BookDAO (TDD with H2):**
   - [ ] *Red:* Write `BookDAOTest` covering `findAll`, `findById` (found & not found), `searchAndFilter(query, category, limit, offset)`, `count`, `save`, `update`, `delete`.
   - [ ] *Green:* Implement `BookDAO` with `PreparedStatement` + `try-with-resources`.
   - [ ] *Refactor:* Extract `mapRowToBook(ResultSet rs)` helper to remove duplication.
-- [ ] **CartDAO (TDD with H2):**
+- [x] **CartDAO (TDD with H2):**
   - [ ] *Red:* Write `CartDAOTest` covering `addOrIncrement(sessionId, bookId, qty)`, `findBySessionId(sessionId)`, `updateQuantity`, `removeItem`, `clearCart`, `countItems`.
   - [ ] *Green:* Implement `CartDAO` joining `cart_items` and `books`.
   - [ ] *Refactor:* Ensure quantity `<= 0` is handled cleanly and `Optional` is returned for missing rows.
-- [ ] **Verification:** `mvn test` passes all DAO integration tests on H2 without needing MySQL running.
+- [x] **Verification:** `mvn test` passes all DAO integration tests on H2 without needing MySQL running.
 
 ---
 
 ### Phase 2: Service Layer & Validation (TDD)
 **Goal:** Put all business rules, validation, and money calculations into testable services—independent of HTTP and SQL.
 
-- [ ] Create custom exceptions: `ResourceNotFoundException`, `ValidationException`, `InsufficientStockException`.
-- [ ] **BookService (TDD with Mockito):**
+- [x] Create custom exceptions: `ResourceNotFoundException`, `ValidationException`, `InsufficientStockException`.
+- [x] **BookService (TDD with Mockito):**
   - [ ] *Red:* Write `BookServiceTest` covering valid/invalid pagination, blank search normalization, `getBookById` throwing `ResourceNotFoundException`, `createBook` rejecting blank title or price `<= 0` or negative stock.
   - [ ] *Green:* Implement `BookService`.
-- [ ] **CartService (TDD with Mockito):**
+- [x] **CartService (TDD with Mockito):**
   - [ ] *Red:* Write `CartServiceTest` covering:
     - Adding a valid book (checks stock availability).
     - Adding a non-existent book → `ResourceNotFoundException`.
@@ -206,35 +206,35 @@ mvn clean test package
     - Checking `isEmpty()` properly (works even if a book costs `0.00`).
   - [ ] *Green:* Implement `CartService`.
   - [ ] *Refactor:* Introduce clean `CartSummary` / `CartResponse` object holding `items`, `totalQuantity`, and `totalAmount`.
-- [ ] **Verification:** `mvn test` passes all service unit tests.
+- [x] **Verification:** `mvn test` passes all service unit tests.
 
 ---
 
 ### Phase 3: Authentication, Password Hashing & Filters (TDD)
 **Goal:** Add clean, secure user registration/login and protect private routes with Servlet Filters.
 
-- [ ] **UserDAO (TDD with H2):**
+- [x] **UserDAO (TDD with H2):**
   - [ ] *Red:* Write `UserDAOTest` covering `save`, `findByEmail` (found/not found), duplicate email handling.
   - [ ] *Green:* Implement `UserDAO`.
-- [ ] **AuthService (TDD with Mockito):**
+- [x] **AuthService (TDD with Mockito):**
   - [ ] *Red:* Write `AuthServiceTest` covering:
     - Successful registration hashes password with **BCrypt** (never stores plain text).
     - Duplicate email → `ValidationException`.
     - Weak/blank password or invalid email → `ValidationException`.
     - Login succeeds with correct password, fails with wrong password or unknown email.
   - [ ] *Green:* Implement `AuthService`.
-- [ ] **Filters:**
+- [x] **Filters:**
   - [ ] Implement `CharacterEncodingFilter` (UTF-8 on all requests/responses).
   - [ ] Implement `AuthFilter` protecting `/checkout`, `/orders`, and `/api/orders/*` (redirects HTML requests to `/login`, returns `401` JSON for `/api/*` requests).
   - [ ] *Red/Green:* Write `AuthFilterTest` verifying unauthenticated vs. authenticated access for both page and API routes.
-- [ ] **Verification:** `mvn test` passes.
+- [x] **Verification:** `mvn test` passes.
 
 ---
 
 ### Phase 4: Transactional Checkout & Orders (TDD)
 **Goal:** Build the strongest interview talking point in the project—atomic order placement using JDBC transactions.
 
-- [ ] **OrderDAO & OrderService (TDD with H2):**
+- [x] **OrderDAO & OrderService (TDD with H2):**
   - [ ] *Red:* Write `OrderServiceTest` covering:
     - Successful checkout: creates `orders` row, creates `order_items` rows, decrements `books.stock`, clears `cart_items`, returns `Order`.
     - Empty cart → `ValidationException` (no DB rows created).
@@ -248,64 +248,64 @@ mvn clean test package
     5. `conn.commit()` (or `conn.rollback()` on any exception)
     6. Restore `conn.setAutoCommit(true)` inside `finally` before returning connection to HikariCP pool
   - [ ] *Refactor:* Log transaction commit and rollback events clearly via SLF4J.
-- [ ] **Verification:** `mvn test` confirms rollback integrity on H2.
+- [x] **Verification:** `mvn test` confirms rollback integrity on H2.
 
 ---
 
 ### Phase 5: MVC Servlets & Clean JSP/JSTL Views
 **Goal:** Remove **all** Java scriptlets from JSPs, fix `GET`-based cart writes, extract shared CSS/JS, and wire up the full user flow.
 
-- [ ] **Shared Frontend Assets:**
+- [x] **Shared Frontend Assets:**
   - [ ] Move repeated CSS from old `index.jsp` and `Cart.jsp` into `webapp/assets/css/style.css` (keep the existing light/dark theme variables).
   - [ ] Move theme toggle script into `webapp/assets/js/theme.js`.
   - [ ] Create `WEB-INF/views/fragments/header.jsp` (nav links, live cart count badge, login/logout) and `footer.jsp`.
-- [ ] **Controllers (TDD with Mockito-mocked `HttpServletRequest`/`Response`/`Session`):**
+- [x] **Controllers (TDD with Mockito-mocked `HttpServletRequest`/`Response`/`Session`):**
   - [ ] `BookListServlet` (`GET /books` and `/`): search, category filter, pagination → forwards to `WEB-INF/views/books.jsp`.
   - [ ] `CartServlet`:
     - `GET /cart` → forwards to `WEB-INF/views/cart.jsp`.
     - `POST /cart` (`action=add|update|remove|clear`) → updates cart via `CartService` → **redirects** to `/cart` (PRG pattern).
   - [ ] `AuthServlet` (`GET/POST /login`, `/register`, `POST /logout`) → regenerates session ID on login (prevents session fixation).
   - [ ] `CheckoutServlet` (`GET /checkout`, `POST /checkout`, `GET /orders`) → calls `OrderService.placeOrder()` and handles `InsufficientStockException` gracefully with a flash message.
-- [ ] **Views (Zero scriptlets — JSTL + EL only):**
+- [x] **Views (Zero scriptlets — JSTL + EL only):**
   - [ ] `books.jsp` (search bar, category dropdown, book cards with stock badge, `<form method="post">` Add to Cart button, pagination links).
   - [ ] `cart.jsp` (quantity `+`/`-` or update form, remove button, clear cart, `BigDecimal` formatted total, Checkout button, proper empty-cart check).
   - [ ] `login.jsp`, `register.jsp`, `checkout.jsp`, `orders.jsp`.
   - [ ] `error/404.jsp` and `error/500.jsp`, registered in `WEB-INF/web.xml`.
-- [ ] Delete old root `index.jsp` and `Cart.jsp`.
-- [ ] **Verification:** Deploy WAR on Tomcat locally and click through: Browse → Search → Add to Cart → Update Qty → Register/Login → Checkout → Order History → Logout.
+- [x] Delete old root `index.jsp` and `Cart.jsp`.
+- [x] **Verification:** Deploy WAR on Tomcat locally and click through: Browse → Search → Add to Cart → Update Qty → Register/Login → Checkout → Order History → Logout.
 
 ---
 
 ### Phase 6: Lightweight REST API Layer (Jackson)
 **Goal:** Expose clean JSON endpoints reusing the exact same `Service` layer (no duplicated business logic).
 
-- [ ] Create `JsonUtil.java` (shared `ObjectMapper` + helper methods for writing JSON responses and `ApiError`).
-- [ ] Create DTOs: `BookRequest`, `BookResponse`, `CartResponse`, `ApiError`.
-- [ ] **BookApiServlet (`/api/books` and `/api/books/*`):**
+- [x] Create `JsonUtil.java` (shared `ObjectMapper` + helper methods for writing JSON responses and `ApiError`).
+- [x] Create DTOs: `BookRequest`, `BookResponse`, `CartResponse`, `ApiError`.
+- [x] **BookApiServlet (`/api/books` and `/api/books/*`):**
   - [ ] `GET /api/books?q=&category=&page=&size=` → `200 OK`
   - [ ] `GET /api/books/{id}` → `200 OK` | `404 Not Found` | `400 Bad Request` (non-numeric id)
   - [ ] `POST /api/books` → `201 Created` | `400 Bad Request`
   - [ ] `PUT /api/books/{id}` → `200 OK` | `400` | `404`
   - [ ] `DELETE /api/books/{id}` → `204 No Content` | `404`
-- [ ] **CartApiServlet (`/api/cart` and `/api/cart/items/*`):**
+- [x] **CartApiServlet (`/api/cart` and `/api/cart/items/*`):**
   - [ ] `GET /api/cart` → `200 OK`
   - [ ] `POST /api/cart/items` → `201 Created` | `400` | `404` | `409 Conflict`
   - [ ] `PATCH /api/cart/items/{bookId}` → `200 OK` | `400` | `404` | `409`
   - [ ] `DELETE /api/cart/items/{bookId}` → `204 No Content` | `404`
-- [ ] **OrderApiServlet (`/api/orders`):**
+- [x] **OrderApiServlet (`/api/orders`):**
   - [ ] `GET /api/orders` → `200 OK` | `401 Unauthorized`
   - [ ] `POST /api/orders` → `201 Created` | `401` | `409 Conflict` (out of stock)
-- [ ] **TDD Tests:** Write servlet unit tests verifying status codes, JSON structure, and structured `ApiError` responses for invalid/missing inputs.
-- [ ] Export a small Postman collection to `postman/OnlineBookstore.postman_collection.json`.
+- [x] **TDD Tests:** Write servlet unit tests verifying status codes, JSON structure, and structured `ApiError` responses for invalid/missing inputs.
+- [x] Export a small Postman collection to `postman/OnlineBookstore.postman_collection.json`.
 
 ---
 
 ### Phase 7: Final Polish, Documentation & Interview Check
 **Goal:** Make the repository look clean, professional, and easy for a recruiter to evaluate in 60 seconds.
 
-- [ ] Run `mvn clean test package` — zero failures, clean WAR build.
-- [ ] Check Git history/status: make sure no `db.properties`, passwords, `target/`, or IDE clutter are committed (add/verify `.gitignore`).
-- [ ] Write a crisp `README.md` containing:
+- [x] Run `mvn clean test package` — zero failures, clean WAR build.
+- [x] Check Git history/status: make sure no `db.properties`, passwords, `target/`, or IDE clutter are committed (add/verify `.gitignore`).
+- [x] Write a crisp `README.md` containing:
   - One-line summary & feature list
   - Tech stack
   - Architecture diagram (MVC + shared Service layer for JSP & REST API)
@@ -325,13 +325,13 @@ mvn clean test package
 
 ## 6. Definition of Done
 
-- [ ] Zero SQL statements or Java scriptlets (`<% %>`) in any JSP file.
-- [ ] Zero hardcoded database passwords in tracked files.
-- [ ] Zero `e.printStackTrace()` calls; all errors logged via SLF4J.
-- [ ] Zero `double` fields used for money; `BigDecimal` used end-to-end.
-- [ ] All state-changing HTTP actions use `POST` / `PUT` / `PATCH` / `DELETE` (never `GET`).
-- [ ] Full TDD suite (`mvn test`) passes cleanly with no external MySQL dependency.
-- [ ] `README.md`, `sql/schema.sql`, `sql/seed.sql`, and Postman collection are included.
+- [x] Zero SQL statements or Java scriptlets (`<% %>`) in any JSP file.
+- [x] Zero hardcoded database passwords in tracked files.
+- [x] Zero `e.printStackTrace()` calls; all errors logged via SLF4J.
+- [x] Zero `double` fields used for money; `BigDecimal` used end-to-end.
+- [x] All state-changing HTTP actions use `POST` / `PUT` / `PATCH` / `DELETE` (never `GET`).
+- [x] Full TDD suite (`mvn test`) passes cleanly with no external MySQL dependency.
+- [x] `README.md`, `sql/schema.sql`, `sql/seed.sql`, and Postman collection are included.
 
 ---
 

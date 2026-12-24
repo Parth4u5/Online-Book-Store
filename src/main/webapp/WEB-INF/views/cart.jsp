@@ -23,7 +23,7 @@
     </c:if>
 
     <c:choose>
-        <c:when test="${cart.empty}">
+        <c:when test="${empty cart.items}">
             <div class="empty-cart">Your cart is empty.</div>
             <div class="cart-actions">
                 <a href="<c:url value='/books'/>" class="btn btn-secondary">Back to Store</a>

@@ -23,6 +23,7 @@ import static org.mockito.Mockito.*;
 class AuthServletTest {
 
     @Mock private AuthService authService;
+    @Mock private com.bookstore.service.CartService cartService;
     @Mock private HttpServletRequest request;
     @Mock private HttpServletResponse response;
     @Mock private HttpSession session;
@@ -32,7 +33,7 @@ class AuthServletTest {
 
     @BeforeEach
     void setUp() {
-        servlet = new AuthServlet(authService);
+        servlet = new AuthServlet(authService, cartService);
         when(request.getSession()).thenReturn(session);
         when(request.getSession(false)).thenReturn(session);
         when(request.getContextPath()).thenReturn("/OnlineBookstore");
@@ -46,9 +47,12 @@ class AuthServletTest {
         when(request.getParameter("email")).thenReturn("ada@example.com");
         when(request.getParameter("password")).thenReturn("password123");
         when(authService.login("ada@example.com", "password123")).thenReturn(user);
+        when(session.getId()).thenReturn("old-session");
+        when(request.changeSessionId()).thenReturn("new-session");
 
         servlet.doPost(request, response);
 
+        verify(cartService).migrateCart("old-session", "new-session");
         verify(session).setAttribute("user", user);
         verify(response).sendRedirect("/OnlineBookstore/books");
     }

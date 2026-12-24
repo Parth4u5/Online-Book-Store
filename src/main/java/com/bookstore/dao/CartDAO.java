@@ -142,6 +142,58 @@ public class CartDAO {
         }
     }
 
+    /**
+     * Moves every cart row from an old session id to a new one (used when
+     * the session id is regenerated at login). If the new session already
+     * contains the same book, quantities are merged instead of failing
+     * on the unique (session_id, book_id) constraint.
+     */
+    public void migrateSession(String oldSessionId, String newSessionId) {
+        if (oldSessionId == null || oldSessionId.isBlank()
+                || newSessionId == null || newSessionId.isBlank()
+                || oldSessionId.equals(newSessionId)) {
+            return;
+        }
+        List<CartItem> oldItems = findBySessionId(oldSessionId);
+        try (Connection conn = dataSource.getConnection()) {
+            for (CartItem item : oldItems) {
+                moveOrMerge(conn, oldSessionId, newSessionId, item);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to migrate cart session", e);
+        }
+    }
+
+    private void moveOrMerge(Connection conn, String oldSessionId, String newSessionId, CartItem item)
+            throws SQLException {
+        String moveSql = "UPDATE cart_items SET session_id = ? WHERE session_id = ? AND book_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(moveSql)) {
+            ps.setString(1, newSessionId);
+            ps.setString(2, oldSessionId);
+            ps.setInt(3, item.getBookId());
+            ps.executeUpdate();
+        } catch (SQLException dup) {
+            // New session already has this book: merge quantities, then drop the old row.
+            String mergeSql = "UPDATE cart_items SET quantity = quantity + ? WHERE session_id = ? AND book_id = ?";
+            try (PreparedStatement ps = conn.prepareStatement(mergeSql)) {
+                ps.setInt(1, item.getQuantity());
+                ps.setString(2, newSessionId);
+                ps.setInt(3, item.getBookId());
+                ps.executeUpdate();
+            }
+            removeItemOn(conn, oldSessionId, item.getBookId());
+        }
+    }
+
+    private void removeItemOn(Connection conn, String sessionId, int bookId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "DELETE FROM cart_items WHERE session_id = ? AND book_id = ?")) {
+            ps.setString(1, sessionId);
+            ps.setInt(2, bookId);
+            ps.executeUpdate();
+        }
+    }
+
     public int countItems(String sessionId) {
         String sql = "SELECT COALESCE(SUM(quantity), 0) FROM cart_items WHERE session_id = ?";
         try (Connection conn = dataSource.getConnection();

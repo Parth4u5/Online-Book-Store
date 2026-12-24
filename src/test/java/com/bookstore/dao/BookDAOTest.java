@@ -73,4 +73,13 @@ class BookDAOTest {
         assertTrue(bookDAO.delete(saved.getId()));
         assertTrue(bookDAO.findById(saved.getId()).isEmpty());
     }
+
+    @Test
+    void findAllCategories_returnsDistinctSortedCategories() {
+        bookDAO.save(new Book(0, "Effective Java", "Joshua Bloch", "Programming", new BigDecimal("45.00"), 5));
+        bookDAO.save(new Book(0, "MySQL Cookbook", "Paul DuBois", "Databases", new BigDecimal("44.50"), 7));
+        bookDAO.save(new Book(0, "Clean Code", "Robert C. Martin", "Programming", new BigDecimal("42.00"), 15));
+
+        assertEquals(List.of("Databases", "Programming"), bookDAO.findAllCategories());
+    }
 }

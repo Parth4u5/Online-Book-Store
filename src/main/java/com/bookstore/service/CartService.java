@@ -91,6 +91,17 @@ public class CartService {
         }
     }
 
+    /** Moves the anonymous-session cart to the authenticated session id (no-op when unchanged). */
+    public void migrateCart(String oldSessionId, String newSessionId) {
+        if (oldSessionId == null || oldSessionId.isBlank()
+                || newSessionId == null || newSessionId.isBlank()
+                || oldSessionId.equals(newSessionId)) {
+            return;
+        }
+        cartDAO.migrateSession(oldSessionId, newSessionId);
+        log.debug("Migrated cart {} -> {}", oldSessionId, newSessionId);
+    }
+
     public void clearCart(String sessionId) {
         requireSession(sessionId);
         cartDAO.clearCart(sessionId);

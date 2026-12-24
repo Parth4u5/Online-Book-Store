@@ -68,4 +68,19 @@ class CartDAOTest {
         assertEquals(0, cartDAO.countItems("sess-a"));
         assertEquals(1, cartDAO.countItems("sess-b"));
     }
+
+    @Test
+    void migrateSession_movesItemsAndMergesConflictingBook() {
+        cartDAO.addOrIncrement("sess-old", bookId1, 2);
+        cartDAO.addOrIncrement("sess-old", bookId2, 1);
+        cartDAO.addOrIncrement("sess-new", bookId1, 1);
+
+        cartDAO.migrateSession("sess-old", "sess-new");
+
+        assertEquals(0, cartDAO.countItems("sess-old"));
+        List<CartItem> merged = cartDAO.findBySessionId("sess-new");
+        assertEquals(2, merged.size());
+        assertEquals(3, merged.stream().filter(i -> i.getBookId() == bookId1).findFirst().orElseThrow().getQuantity());
+        assertEquals(1, merged.stream().filter(i -> i.getBookId() == bookId2).findFirst().orElseThrow().getQuantity());
+    }
 }

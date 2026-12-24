@@ -60,6 +60,8 @@ public final class DataSourceConfig {
         }
 
         HikariConfig config = new HikariConfig();
+        // Explicit driver class: DriverManager SPI lookup cannot see WEB-INF/lib jars under Tomcat.
+        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         config.setJdbcUrl(url);
         config.setUsername(user);
         config.setPassword(password);

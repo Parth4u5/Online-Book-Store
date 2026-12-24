@@ -88,6 +88,28 @@ DAO tests run against an in-memory H2 database in MySQL compatibility mode, so n
 
 Errors always return `{"status": <code>, "message": "..."}`. A ready-made [Postman collection](postman/OnlineBookstore.postman_collection.json) is included.
 
+## Screenshots
+
+| Bookstore (seeded catalog) | Login |
+|---|---|
+| ![Bookstore](docs/screenshots/books.png) | ![Login](docs/screenshots/login.png) |
+
 ## Project status
 
-Development (Phases 0–7 of [BUILDLIST.md](BUILDLIST.md)) is complete except the deferred DB implementations: `UserDAO` and `OrderDAO` JDBC bodies, `BookDAO.findAllCategories`, their H2 integration tests, and live MySQL wiring — these are stubbed with `UnsupportedOperationException` and marked `DEFERRED` in code. Screenshots will be added once the DB phase is wired and the app can run against MySQL.
+All phases of [BUILDLIST.md](BUILDLIST.md) are implemented, including the DB phase: `UserDAO`, transactional `OrderDAO`, and `BookDAO.findAllCategories` (65 tests passing, incl. H2 rollback-integrity tests), verified end-to-end on Tomcat 9 + MySQL 8 (Docker) — browse/search, cart, register/login (cart migrates across session regeneration), checkout, order history, and the REST API. Dark-theme and order-history screenshots are still TODO (they need an authenticated browser session).
+
+### Database via Docker (local dev setup used here)
+
+```powershell
+docker run -d --name onlinebookstore-mysql --restart unless-stopped `
+  -e MYSQL_ROOT_PASSWORD=rootpass123 -e MYSQL_DATABASE=bookstore `
+  -e MYSQL_USER=bookstore_user -e MYSQL_PASSWORD=bookstore123 `
+  -p 3306:3306 -v onlinebookstore-mysql-data:/var/lib/mysql mysql:8
+
+docker cp sql\schema.sql onlinebookstore-mysql:/tmp/schema.sql
+docker cp sql\seed.sql   onlinebookstore-mysql:/tmp/seed.sql
+docker exec onlinebookstore-mysql sh -c "mysql -uroot -prootpass123 bookstore < /tmp/schema.sql"
+docker exec onlinebookstore-mysql sh -c "mysql -uroot -prootpass123 bookstore < /tmp/seed.sql"
+```
+
+Then copy `db.properties.example` to `db.properties` with `bookstore_user` / `bookstore123` (gitignored, never commit real passwords).

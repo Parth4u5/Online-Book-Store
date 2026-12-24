@@ -12,8 +12,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-/** GET / and /books — searchable, filterable, paginated catalog. */
-@WebServlet(urlPatterns = {"/", "/books"})
+/**
+ * GET /books — searchable, filterable, paginated catalog.
+ * Root "/" reaches this servlet via the welcome-file in web.xml;
+ * mapping "/" here would hijack Tomcat's default servlet and break
+ * static assets under /assets/.
+ */
+@WebServlet("/books")
 public class BookListServlet extends HttpServlet {
 
     private BookService bookService;

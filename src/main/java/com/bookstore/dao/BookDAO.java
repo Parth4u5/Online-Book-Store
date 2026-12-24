@@ -56,10 +56,20 @@ public class BookDAO {
         return books;
     }
 
-    /** DEFERRED (DB phase): distinct category list for the filter dropdown. */
+    /** Distinct category list for the filter dropdown, sorted alphabetically. */
     public List<String> findAllCategories() {
-        throw new UnsupportedOperationException(
-                "BookDAO.findAllCategories: DB implementation deferred (BUILDLIST Phase 5 DB tasks)");
+        String sql = "SELECT DISTINCT category FROM books ORDER BY category ASC";
+        List<String> categories = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                categories.add(rs.getString("category"));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to query book categories", e);
+        }
+        return categories;
     }
 
     public int count(String query, String category) {

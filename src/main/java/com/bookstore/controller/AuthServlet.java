@@ -1,9 +1,12 @@
 package com.bookstore.controller;
 
+import com.bookstore.dao.BookDAO;
+import com.bookstore.dao.CartDAO;
 import com.bookstore.dao.UserDAO;
 import com.bookstore.exception.ValidationException;
 import com.bookstore.model.User;
 import com.bookstore.service.AuthService;
+import com.bookstore.service.CartService;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -18,6 +21,7 @@ import java.io.IOException;
 public class AuthServlet extends HttpServlet {
 
     private AuthService authService;
+    private CartService cartService;
 
     public AuthServlet() {
     }
@@ -26,10 +30,18 @@ public class AuthServlet extends HttpServlet {
         this.authService = authService;
     }
 
+    AuthServlet(AuthService authService, CartService cartService) {
+        this.authService = authService;
+        this.cartService = cartService;
+    }
+
     @Override
     public void init() {
         if (authService == null) {
             authService = new AuthService(new UserDAO());
+        }
+        if (cartService == null) {
+            cartService = new CartService(new CartDAO(), new BookDAO());
         }
     }
 
@@ -68,10 +80,18 @@ public class AuthServlet extends HttpServlet {
                     ? authService.login(req.getParameter("email"), req.getParameter("password"))
                     : authService.register(req.getParameter("name"),
                             req.getParameter("email"), req.getParameter("password"));
-            // Regenerate the session id on authentication (fixation protection).
+            // Regenerate the session id on authentication (fixation protection),
+            // then carry the anonymous cart over to the new session id.
             HttpSession session = req.getSession();
-            req.changeSessionId();
+            String oldSessionId = session.getId();
+            String newSessionId = req.changeSessionId();
+            if (newSessionId == null) {
+                newSessionId = session.getId();
+            }
             session.setAttribute("user", user);
+            if (cartService != null) {
+                cartService.migrateCart(oldSessionId, newSessionId);
+            }
             resp.sendRedirect(req.getContextPath() + "/books");
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());

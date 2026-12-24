@@ -98,4 +98,16 @@ class CartServiceTest {
         verify(cartDAO).removeItem("s1", 1);
         verifyNoInteractions(bookDAO);
     }
+
+    @Test
+    void migrateCart_delegatesToDaoAndNoOpsWhenIdsMatch() {
+        cartService.migrateCart("old-session", "new-session");
+        verify(cartDAO).migrateSession("old-session", "new-session");
+
+        reset(cartDAO);
+        cartService.migrateCart("same", "same");
+        cartService.migrateCart(null, "new-session");
+        cartService.migrateCart("old-session", null);
+        verifyNoInteractions(cartDAO);
+    }
 }
