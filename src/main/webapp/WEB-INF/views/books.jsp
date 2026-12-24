@@ -14,6 +14,25 @@
 <div class="container">
     <jsp:include page="/WEB-INF/views/fragments/header.jsp"/>
 
+    <%-- Paper Flock: decorative flying-books band (pure CSS animation, see style.css .flock-*) --%>
+    <div class="flock-band" aria-hidden="true">
+        <svg width="0" height="0" style="position:absolute">
+            <defs>
+                <symbol id="open-book" viewBox="0 0 64 40">
+                    <path fill="currentColor" d="M32 8C24 2 12 2 4 6v26c8-4 20-4 28 2 8-6 20-6 28-2V6c-8-4-20-4-28 2Z"/>
+                    <path fill="none" stroke="var(--card-bg)" stroke-width="2" d="M32 8v26"/>
+                    <path fill="none" stroke="var(--card-bg)" stroke-width="1.6" opacity=".65" d="M9 13c6-2.4 13-2.6 19 .4M36 13.4c6-3 13-2.8 19-.4M9 21c6-2.4 13-2.6 19 .4M36 21.4c6-3 13-2.8 19-.4"/>
+                </symbol>
+            </defs>
+        </svg>
+        <span class="flock-fly f1"><svg class="flock-book"><use href="#open-book"/></svg></span>
+        <span class="flock-fly f2"><svg class="flock-book"><use href="#open-book"/></svg></span>
+        <span class="flock-fly f3"><svg class="flock-book"><use href="#open-book"/></svg></span>
+        <span class="flock-fly f4"><svg class="flock-book"><use href="#open-book"/></svg></span>
+        <span class="flock-fly f5"><svg class="flock-book"><use href="#open-book"/></svg></span>
+        <span class="flock-fly f6"><svg class="flock-book"><use href="#open-book"/></svg></span>
+    </div>
+
     <c:if test="${not empty sessionScope.message}">
         <div class="alert alert-success"><c:out value="${sessionScope.message}"/></div>
         <c:remove var="message" scope="session"/>

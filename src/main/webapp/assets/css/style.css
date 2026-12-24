@@ -141,3 +141,39 @@ body {
 .order-head { display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: baseline; }
 .order-head h3 { margin: 0; color: var(--title-color); }
 .order-total { font-weight: 700; font-size: 1.15em; color: var(--price-color); }
+
+/* ---- Paper Flock: flying-books band on the books page ----
+   Pure CSS: outer span travels an offset-path arc, inner SVG bobs.
+   Transform/opacity only (compositor), no JS, no image requests. */
+.flock-band {
+    position: relative; height: 92px; margin-bottom: 14px;
+    overflow: hidden; pointer-events: none;
+}
+.flock-fly {
+    position: absolute; top: 0; left: 0;
+    offset-path: path('M -70 78 C 330 24, 940 18, 1460 66');
+    animation: flock-travel 26s linear infinite;
+}
+.flock-book {
+    display: block; aspect-ratio: 64 / 40;
+    animation: flock-bob 2.6s ease-in-out infinite alternate;
+}
+@keyframes flock-travel { to { offset-distance: 100%; } }
+@keyframes flock-bob {
+    from { transform: translateY(0) rotate(-5deg); }
+    to { transform: translateY(-7px) rotate(5deg); }
+}
+.flock-fly.f1 { color: var(--primary-color); opacity: .9; animation-delay: 0s; }
+.flock-fly.f2 { color: var(--price-color); opacity: .8; animation-delay: -4.3s; }
+.flock-fly.f3 { color: var(--primary-color); opacity: .7; animation-delay: -8.6s; }
+.flock-fly.f4 { color: var(--price-color); opacity: .85; animation-delay: -13s; }
+.flock-fly.f5 { color: var(--primary-color); opacity: .75; animation-delay: -17.3s; }
+.flock-fly.f6 { color: var(--price-color); opacity: .65; animation-delay: -21.6s; }
+.flock-fly.f1 .flock-book { width: 46px; }
+.flock-fly.f2 .flock-book { width: 32px; animation-duration: 2.2s; }
+.flock-fly.f3 .flock-book { width: 38px; animation-duration: 2.9s; }
+.flock-fly.f4 .flock-book { width: 27px; animation-duration: 2.4s; }
+.flock-fly.f5 .flock-book { width: 42px; animation-duration: 3.1s; }
+.flock-fly.f6 .flock-book { width: 30px; animation-duration: 2.7s; }
+@media (max-width: 640px) { .flock-band { height: 72px; } }
+@media (prefers-reduced-motion: reduce) { .flock-band { display: none; } }
