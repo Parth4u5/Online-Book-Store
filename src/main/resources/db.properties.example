@@ -1,0 +1,7 @@
+# Copy this file to db.properties for local development (never commit db.properties).
+# Environment variables DB_URL, DB_USER, and DB_PASSWORD override these values.
+
+db.url=jdbc:mysql://localhost:3306/bookstore?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=bookstore_user
+db.password=CHANGE_ME
+db.pool.maxSize=10

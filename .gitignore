@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# Local secrets & config
+src/main/resources/db.properties
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db
