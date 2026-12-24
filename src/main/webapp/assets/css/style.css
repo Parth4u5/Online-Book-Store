@@ -1,51 +1,63 @@
-/* OnlineBookstore shared styles — light/dark theme variables kept from the original pages. */
+/*
+ * OnlineBookstore shared styles — "Editorial Bookstore" theme.
+ * Warm paper palette, deep-green primary, amber pricing. The whole
+ * theme lives in these variables (light + dark); no web fonts,
+ * frameworks, or extra requests — one cached stylesheet only.
+ */
 :root {
-    --bg-color: #f8f9fa;
-    --card-bg: #ffffff;
-    --text-color: #333;
-    --title-color: #343a40;
-    --border-color: #eee;
-    --primary-color: #007bff;
-    --primary-hover: #0056b3;
-    --secondary-bg: #6c757d;
-    --secondary-hover: #5a6268;
-    --price-color: #007bff;
-    --table-header-bg: #f4f4f4;
-    --empty-text: #6c757d;
-    --shadow-light: rgba(0, 0, 0, 0.05);
-    --shadow-heavy: rgba(0, 0, 0, 0.1);
-    --success-bg: #e6f4ea;
-    --success-color: #1e7e34;
-    --error-bg: #fdecea;
+    --bg-color: #faf7f1;
+    --card-bg: #fffdf8;
+    --text-color: #2c2620;
+    --title-color: #1e2b23;
+    --border-color: #e6ddcb;
+    --primary-color: #1e5a3c;
+    --primary-hover: #17452e;
+    --secondary-bg: #8a7c68;
+    --secondary-hover: #6f6350;
+    --price-color: #9a6206;
+    --table-header-bg: #f0e8d5;
+    --empty-text: #8a7c68;
+    --shadow-light: rgba(60, 45, 20, 0.07);
+    --shadow-heavy: rgba(60, 45, 20, 0.14);
+    --success-bg: #e7f0e4;
+    --success-color: #1e6b34;
+    --error-bg: #fbeae7;
     --error-color: #b3261e;
 }
 [data-theme="dark"] {
-    --bg-color: #121212;
-    --card-bg: #1e1e1e;
-    --text-color: #e0e0e0;
-    --title-color: #ffffff;
-    --border-color: #333;
-    --primary-color: #9c27b0;
-    --primary-hover: #7b1fa2;
-    --secondary-bg: #4a4a4a;
-    --secondary-hover: #5a5a5a;
-    --price-color: #bb86fc;
-    --table-header-bg: #333;
-    --empty-text: #888;
-    --shadow-light: rgba(0, 0, 0, 0.4);
-    --shadow-heavy: rgba(0, 0, 0, 0.6);
-    --success-bg: #123524;
-    --success-color: #7bd88a;
-    --error-bg: #3a1714;
-    --error-color: #ff9d94;
+    --bg-color: #131916;
+    --card-bg: #1c2420;
+    --text-color: #e9e4d8;
+    --title-color: #f4efe3;
+    --border-color: #2e3d34;
+    --primary-color: #35905f;
+    --primary-hover: #41a86f;
+    --secondary-bg: #46564b;
+    --secondary-hover: #55685c;
+    --price-color: #e5b84f;
+    --table-header-bg: #232f28;
+    --empty-text: #a7b8ab;
+    --shadow-light: rgba(0, 0, 0, 0.45);
+    --shadow-heavy: rgba(0, 0, 0, 0.65);
+    --success-bg: #14301f;
+    --success-color: #7fd08e;
+    --error-bg: #3a1f1a;
+    --error-color: #ffa198;
 }
 body {
-    font-family: 'Lato', sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
     background-color: var(--bg-color);
     color: var(--text-color);
     margin: 0;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
+/* Serif display type for headings — system fonts only, nothing to download. */
+.header h1, .book-card h3, .auth-card h2, .order-head h3, .cart-total {
+    font-family: Georgia, "Times New Roman", Times, serif;
+}
+::selection { background: #e8c97a; color: #1e2b23; }
+:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
 .header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -69,7 +81,7 @@ body {
 }
 .theme-toggle:hover { background: var(--bg-color); box-shadow: 0 2px 8px var(--shadow-light); }
 .inline-form { display: inline; margin: 0; }
-.cart-badge { background: #ffc107; color: #212529; border-radius: 10px; padding: 1px 8px; margin-left: 6px; font-size: 0.85em; }
+.cart-badge { background: #e9bd55; color: #212529; border-radius: 10px; padding: 1px 8px; margin-left: 6px; font-size: 0.85em; }
 .user-name { font-weight: 700; }
 .footer { margin-top: 40px; padding-top: 15px; border-top: 1px solid var(--border-color); color: var(--empty-text); text-align: center; }
 
@@ -86,7 +98,7 @@ body {
 
 .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
 .book-card {
-    background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 12px var(--shadow-light);
+    background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow-light);
     padding: 25px; display: flex; flex-direction: column; justify-content: space-between;
     transition: all 0.3s ease;
 }
@@ -119,13 +131,13 @@ body {
 .empty-cart { padding: 40px; text-align: center; font-size: 1.2em; color: var(--empty-text); background: var(--card-bg); border-radius: 8px; margin-top: 20px; box-shadow: 0 4px 12px var(--shadow-light); }
 .cart-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 
-.auth-card { max-width: 420px; margin: 40px auto; background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 12px var(--shadow-light); padding: 30px; }
+.auth-card { max-width: 420px; margin: 40px auto; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow-light); padding: 30px; }
 .auth-card h2 { margin-top: 0; color: var(--title-color); }
 .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .form-field label { font-weight: 700; }
 .auth-card .btn { width: 100%; }
 
-.order-card { background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 12px var(--shadow-light); padding: 20px 25px; margin-bottom: 25px; }
+.order-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow-light); padding: 20px 25px; margin-bottom: 25px; }
 .order-head { display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: baseline; }
 .order-head h3 { margin: 0; color: var(--title-color); }
 .order-total { font-weight: 700; font-size: 1.15em; color: var(--price-color); }
