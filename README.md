@@ -90,13 +90,19 @@ Errors always return `{"status": <code>, "message": "..."}`. A ready-made [Postm
 
 ## Screenshots
 
-| Bookstore (seeded catalog) | Login |
+| Bookstore — light theme | Bookstore — dark theme |
 |---|---|
-| ![Bookstore](docs/screenshots/books.png) | ![Login](docs/screenshots/login.png) |
+| ![Bookstore](docs/screenshots/books.png) | ![Bookstore dark](docs/screenshots/dark-books.png) |
+
+| Cart | Order history |
+|---|---|
+| ![Cart](docs/screenshots/cart.png) | ![Orders](docs/screenshots/orders.png) |
+
+![Login](docs/screenshots/login.png)
 
 ## Project status
 
-All phases of [BUILDLIST.md](BUILDLIST.md) are implemented, including the DB phase: `UserDAO`, transactional `OrderDAO`, and `BookDAO.findAllCategories` (65 tests passing, incl. H2 rollback-integrity tests), verified end-to-end on Tomcat 9 + MySQL 8 (Docker) — browse/search, cart, register/login (cart migrates across session regeneration), checkout, order history, and the REST API. Dark-theme and order-history screenshots are still TODO (they need an authenticated browser session).
+All phases of [BUILDLIST.md](BUILDLIST.md) are implemented, including the DB phase: `UserDAO`, transactional `OrderDAO`, and `BookDAO.findAllCategories` (65 tests passing, incl. H2 rollback-integrity tests), verified end-to-end on Tomcat 9 + MySQL 8 (Docker) — browse/search, cart, register/login (cart migrates across session regeneration), checkout, order history, and the REST API. Screenshots (light/dark bookstore, cart, orders, login) are in `docs/screenshots/`. Interview prep notes answering the six BUILDLIST questions: [INTERVIEW_PREP.md](INTERVIEW_PREP.md).
 
 ### Database via Docker (local dev setup used here)
 
